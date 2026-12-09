@@ -1,2 +1,23 @@
 # cross-streaming
-my first vibe project
+
+Stream once from OBS, go live on Twitch, YouTube and Kick at the same time, and run all their chats as **one unified chat**: read it in one place, reply to every platform at once, moderate across platforms, and show it in your stream as an overlay.
+
+> Status: **pre-M0**. Design only, no code yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## How it works
+
+```
+OBS ──RTMP──▶ msd ──RTMP (no re-encoding)──▶ Twitch / YouTube / Kick
+                 ◀──chat APIs──▶ unified chat ──▶ desktop app + OBS overlay
+```
+
+- **msd**: headless C++ core (relay + chat). It runs on the streamer's PC (free tier) or on our servers (paid cloud relay).
+- **app**: Qt 6 desktop app, a client of msd.
+- **msb**: C++ backend (OAuth broker, webhooks, accounts, billing, remote config).
+
+## Docs
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap and checkpoints](docs/ROADMAP.md)
+- [Architecture decisions (ADRs)](docs/adr/)
+- [Maintainer guide](CLAUDE.md)
