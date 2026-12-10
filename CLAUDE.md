@@ -20,7 +20,7 @@ Pre-M0: design docs only. Next: M0 scaffolding (see [docs/ROADMAP.md](docs/ROADM
 
 1. No Qt outside `app/`. The `ms_*` libraries must build on a server with no Qt installed.
 2. No `std::chrono::*::now()` outside the `Clock` implementation. Inject `Clock`.
-3. No direct sockets or HTTP in logic. Go through `ms_net` `HttpClient` / `WsClient` interfaces.
+3. No direct sockets or HTTP in logic. Go through `ms_net` `HttpClient` / `WsClient` interfaces. **Exception:** media I/O done by libav inside `ms_media`, behind `IIngest` / `IOutput`, tested with the local rig.
 4. No blocking calls on an Asio strand. Database and blocking work go to their dedicated pools.
 5. `std::expected<T, Error>` at module boundaries; exceptions never cross a module.
 6. No raw `new`/`delete`, no C string functions on external input.
@@ -28,7 +28,18 @@ Pre-M0: design docs only. Next: M0 scaffolding (see [docs/ROADMAP.md](docs/ROADM
 8. Every bug fix comes with a regression test.
 9. Every alert has a runbook in `docs/runbooks/`.
 10. Chat text is never rendered as HTML (overlay: `textContent` only).
-11. Never send OAuth tokens, chat content or usernames to logs at default level or to telemetry.
+11. Never send OAuth tokens, stream keys, chat content or usernames to logs at default level or to telemetry.
+12. No platform limit, cost, codec rule or endpoint hardcoded in logic: read it from remote config, whose defaults come from `docs/PLATFORMS.md` (ADR-0005).
+13. Every scenario in `docs/SCENARIOS.md` has a test, or an open issue saying it doesn't.
+14. Chat, UI, backend and telemetry failures must never interrupt the outgoing video.
+
+## Where things are
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): components and how they fit
+- [docs/PLATFORMS.md](docs/PLATFORMS.md): every platform fact, with source and confidence. **Check it before touching an adapter.**
+- [docs/SCENARIOS.md](docs/SCENARIOS.md): failure scenarios, promised behavior, tests
+- [docs/ROADMAP.md](docs/ROADMAP.md): milestones and checkpoints
+- [docs/adr/](docs/adr/): decisions
 
 ## Decisions
 
