@@ -66,3 +66,24 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# CMake user presets
+CMakeUserPresets.json
+/out/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local secrets and config: never commit
+*.env
+.env*
+secrets/
+*.pem
+*.key
+config.local.toml
+
+# Recordings and diagnostics may contain chat data
+*.msrec
+diagnostics-*.zip
