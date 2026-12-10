@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Fast checks that need no compiler: invariants and formatting.
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repository invariants (CLAUDE.md)
+        run: cmake -DREPO_ROOT="$PWD" -P tools/check_invariants.cmake
+      - name: Formatting
+        run: |
+          # Same major version as documented in CLAUDE.md, so local and CI agree.
+          pipx install "clang-format==23.*"
+          git ls-files '*.cpp' '*.hpp' | xargs clang-format --dry-run -Werror
+
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux GCC with no Qt installed: proves the core builds for servers.
+          - { name: linux-gcc-debug,   os: ubuntu-24.04,   preset: ci-debug,   cc: gcc-14,   cxx: g++-14 }
+          - { name: linux-gcc-release, os: ubuntu-24.04,   preset: ci-release, cc: gcc-14,   cxx: g++-14 }
+          - { name: linux-asan-ubsan,  os: ubuntu-24.04,   preset: ci-asan,    cc: gcc-14,   cxx: g++-14 }
+          - { name: linux-clang-tsan,  os: ubuntu-24.04,   preset: ci-tsan,    cc: clang-20, cxx: clang++-20, llvm: 20 }
+          - { name: macos-debug,       os: macos-latest,   preset: ci-debug }
+          - { name: windows-msvc,      os: windows-latest, preset: ci-debug }
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only set CC/CXX when the matrix names a compiler: an empty CC would break
+      # compiler detection on macOS and Windows.
+      - name: Select compiler
+        if: matrix.cc
+        shell: bash
+        run: |
+          echo "CC=${{ matrix.cc }}" >> "$GITHUB_ENV"
+          echo "CXX=${{ matrix.cxx }}" >> "$GITHUB_ENV"
+
+      - name: Install LLVM
+        if: matrix.llvm
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh ${{ matrix.llvm }}
+
+      - name: Allow sanitizers with high-entropy ASLR
+        if: contains(matrix.preset, 'san')
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Install Ninja
+        run: pipx install ninja
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: ${{ matrix.name }}
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Test
+        run: ctest --preset ${{ matrix.preset }}
+
+  clang-tidy:
+    runs-on: ubuntu-24.04
+    env:
+      CC: clang-20
+      CXX: clang++-20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM
+        run: |
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh 20
+          sudo apt-get install -y clang-tidy-20
+      - name: Install Ninja
+        run: pipx install ninja
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: clang-tidy
+      - name: Configure
+        run: cmake --preset ci-debug
+      - name: Build (generates headers)
+        run: cmake --build --preset ci-debug
+      - name: clang-tidy
+        # Our production code only; tests are exempt.
+        run: |
+          run-clang-tidy-20 -quiet -p build/ci-debug \
+            "$PWD/(libs/[^/]+/src|msd/src)/.*\.cpp$"

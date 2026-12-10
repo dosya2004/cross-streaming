@@ -1,0 +1,29 @@
+name: Bug
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `msd --version`
+  - type: input
+    id: scenario
+    attributes:
+      label: Related scenario
+      description: ID from docs/SCENARIOS.md, if one matches (for example MED-05)
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Logs or diagnostics bundle
+      description: Never paste stream keys or OAuth tokens.

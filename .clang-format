@@ -1,0 +1,28 @@
+---
+BasedOnStyle: Google
+Language: Cpp
+Standard: Latest
+ColumnLimit: 100
+IndentWidth: 4
+AccessModifierOffset: -4
+DerivePointerAlignment: false
+PointerAlignment: Left
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Inline
+BreakBeforeBraces: Attach
+InsertBraces: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  # 1. Our own headers
+  - Regex: '^"ms/'
+    Priority: 1
+  # 2. Third-party headers
+  - Regex: '^<(gtest|gmock|boost|spdlog|nlohmann|openssl|sodium|libav)'
+    Priority: 2
+  # 3. Standard library
+  - Regex: '^<[a-z_]+>$'
+    Priority: 3
+  - Regex: '.*'
+    Priority: 2

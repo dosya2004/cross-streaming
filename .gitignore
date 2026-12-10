@@ -87,3 +87,6 @@ config.local.toml
 # Recordings and diagnostics may contain chat data
 *.msrec
 diagnostics-*.zip
+
+# vcpkg binary cache used by CI
+.vcpkg-cache/

@@ -1,0 +1,41 @@
+name: Set up vcpkg
+description: >
+  Clones vcpkg at the builtin-baseline pinned in vcpkg.json, bootstraps it, sets
+  VCPKG_ROOT, and restores the binary cache so dependencies are built only once.
+
+inputs:
+  cache-key:
+    description: Distinguishes caches of different compilers and sanitizer builds
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Clone and bootstrap vcpkg
+      shell: bash
+      run: |
+        set -euo pipefail
+        root="$RUNNER_TEMP/vcpkg"
+        git clone --quiet https://github.com/microsoft/vcpkg "$root"
+        baseline=$(sed -n 's/.*"builtin-baseline"[[:space:]]*:[[:space:]]*"\([0-9a-f]*\)".*/\1/p' vcpkg.json)
+        if [ -n "$baseline" ]; then
+          git -C "$root" checkout --quiet "$baseline"
+        else
+          echo "::warning::vcpkg.json has no builtin-baseline; using vcpkg HEAD"
+        fi
+        if [ "$RUNNER_OS" = "Windows" ]; then
+          "$root/bootstrap-vcpkg.bat" -disableMetrics
+        else
+          "$root/bootstrap-vcpkg.sh" -disableMetrics
+        fi
+        echo "VCPKG_ROOT=$root" >> "$GITHUB_ENV"
+        echo "VCPKG_BINARY_SOURCES=clear;files,$GITHUB_WORKSPACE/.vcpkg-cache,readwrite" >> "$GITHUB_ENV"
+        mkdir -p "$GITHUB_WORKSPACE/.vcpkg-cache"
+
+    - name: Restore vcpkg binary cache
+      uses: actions/cache@v4
+      with:
+        path: .vcpkg-cache
+        key: vcpkg-${{ runner.os }}-${{ inputs.cache-key }}-${{ hashFiles('vcpkg.json') }}
+        restore-keys: |
+          vcpkg-${{ runner.os }}-${{ inputs.cache-key }}-
