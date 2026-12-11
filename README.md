@@ -2,7 +2,15 @@
 
 Stream once from OBS, go live on Twitch, YouTube and Kick at the same time, and run all their chats as **one unified chat**: read it in one place, reply to every platform at once, moderate across platforms, and show it in your stream as an overlay.
 
-> Status: **pre-M0**. Design only, no code yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: **M0** (foundations). See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Build
+
+```
+cmake --preset debug && cmake --build --preset debug && ctest --preset debug
+```
+
+Requirements and details: [CLAUDE.md](CLAUDE.md#build-and-test).
 
 ## How it works
 

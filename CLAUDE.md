@@ -8,7 +8,28 @@ One OBS ingest is relayed without re-encoding to Twitch, YouTube and Kick, and t
 
 ## Status
 
-Pre-M0: design docs only. Next: M0 scaffolding (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+M0 in progress: build system, CI, `ms_base` (errors, clock, version) and `msd --version`. The other libraries are placeholders that already enforce their dependency edges. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Build and test
+
+Needs CMake ≥ 3.28, Ninja, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 2022) and vcpkg with `VCPKG_ROOT` set.
+
+```
+cmake --preset debug          # also: release, asan, tsan
+cmake --build --preset debug
+ctest --preset debug
+cmake -P tools/check_invariants.cmake      # invariants only, no build needed
+clang-format -i $(git ls-files '*.cpp' '*.hpp')   # clang-format 23, as in CI
+```
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, formatting, builds on Linux (GCC debug and release, ASan+UBSan, Clang TSan), macOS and Windows, and clang-tidy. The `ci-*` presets add warnings-as-errors.
+
+## Code layout
+
+- `libs/<name>/` → target `ms_<name>` (alias `ms::<name>`): `include/ms/<name>/` public headers, `src/`, `tests/`. Created with `ms_add_library()` in [cmake/MsTargets.cmake](cmake/MsTargets.cmake), which **rejects dependencies the architecture doesn't allow** and any Qt dependency.
+- `msd/`: the headless core executable.
+- `tools/check_invariants.cmake`: text checks for invariants 1, 2, 6 and doc references. A line can opt out with `// invariant-ok: <reason>`.
+- Naming (enforced by clang-tidy): `CamelCase` types, `snake_case` functions and variables, `trailing_` private members, `kCamelCase` constants. Errors use dotted codes like `ingest.port_in_use`.
 
 ## Ownership and approvals
 

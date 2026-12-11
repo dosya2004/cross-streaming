@@ -1,0 +1,82 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "MS_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    },
+    {
+      "name": "asan",
+      "displayName": "Debug + AddressSanitizer + UndefinedBehaviorSanitizer",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "MS_SANITIZE": "address;undefined"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "Debug + ThreadSanitizer",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "MS_SANITIZE": "thread"
+      }
+    },
+    {
+      "name": "ci",
+      "hidden": true,
+      "cacheVariables": { "MS_WERROR": "ON" }
+    },
+    { "name": "ci-debug",   "inherits": ["ci", "debug"] },
+    { "name": "ci-release", "inherits": ["ci", "release"] },
+    { "name": "ci-asan",    "inherits": ["ci", "asan"] },
+    { "name": "ci-tsan",    "inherits": ["ci", "tsan"] }
+  ],
+  "buildPresets": [
+    { "name": "debug",      "configurePreset": "debug" },
+    { "name": "release",    "configurePreset": "release" },
+    { "name": "asan",       "configurePreset": "asan" },
+    { "name": "tsan",       "configurePreset": "tsan" },
+    { "name": "ci-debug",   "configurePreset": "ci-debug" },
+    { "name": "ci-release", "configurePreset": "ci-release" },
+    { "name": "ci-asan",    "configurePreset": "ci-asan" },
+    { "name": "ci-tsan",    "configurePreset": "ci-tsan" }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error", "timeout": 120 }
+    },
+    { "name": "debug",      "inherits": "base", "configurePreset": "debug" },
+    { "name": "release",    "inherits": "base", "configurePreset": "release" },
+    { "name": "asan",       "inherits": "base", "configurePreset": "asan" },
+    { "name": "tsan",       "inherits": "base", "configurePreset": "tsan" },
+    { "name": "ci-debug",   "inherits": "base", "configurePreset": "ci-debug" },
+    { "name": "ci-release", "inherits": "base", "configurePreset": "ci-release" },
+    { "name": "ci-asan",    "inherits": "base", "configurePreset": "ci-asan" },
+    { "name": "ci-tsan",    "inherits": "base", "configurePreset": "ci-tsan" }
+  ]
+}
