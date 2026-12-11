@@ -17,6 +17,8 @@ public:
     Clock() = default;
     Clock(const Clock&) = delete;
     Clock& operator=(const Clock&) = delete;
+    Clock(Clock&&) = delete;
+    Clock& operator=(Clock&&) = delete;
     virtual ~Clock() = default;
 
     // Monotonic time: use it for every timeout, interval, rate and duration.

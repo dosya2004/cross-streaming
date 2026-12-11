@@ -6,6 +6,9 @@
 #     // invariant-ok: <why this line is an exception>
 # Every opt-out is printed, so reviewers see them.
 
+# Script mode starts with ancient policy defaults unless a minimum version is set.
+cmake_minimum_required(VERSION 3.28)
+
 if(NOT REPO_ROOT)
     get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 endif()
