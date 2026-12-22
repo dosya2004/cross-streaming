@@ -48,4 +48,8 @@ if(MS_BUILD_TESTS)
     add_test(NAME invariants
         COMMAND ${CMAKE_COMMAND} -DREPO_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_invariants.cmake)
+    # Flaky-test quarantine policy (tests/quarantine.txt, SCENARIOS MNT-02).
+    add_test(NAME quarantine
+        COMMAND ${CMAKE_COMMAND} -DREPO_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/quarantine.cmake)
 endif()

@@ -1,0 +1,30 @@
+# Dependency update PRs (docs/SCENARIOS.md SEC-05). The owner approves each merge.
+#
+# Dependabot rather than Renovate: it understands vcpkg manifests natively (since
+# 2025-08) and needs no app installed on the repository.
+version: 2
+updates:
+  # Moves builtin-baseline in vcpkg.json: every port moves together, to a set that vcpkg
+  # tested together. CI builds and tests the new set on every platform before review.
+  # To hold one port back, add an "overrides" entry in vcpkg.json with the reason.
+  - package-ecosystem: vcpkg
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: deps
+
+  # Actions used by the workflows and by our composite actions, in one PR.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

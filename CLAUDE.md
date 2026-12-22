@@ -29,6 +29,8 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, f
 - `libs/<name>/` → target `ms_<name>` (alias `ms::<name>`): `include/ms/<name>/` public headers, `src/`, `tests/`. Created with `ms_add_library()` in [cmake/MsTargets.cmake](cmake/MsTargets.cmake), which **rejects dependencies the architecture doesn't allow** and any Qt dependency.
 - `msd/`: the headless core executable.
 - `tools/check_invariants.cmake`: text checks for invariants 1, 2, 6 and doc references. A line can opt out with `// invariant-ok: <reason>`.
+- `tests/quarantine.txt`: flaky tests taken out of the blocking CI run, each with an issue; `tools/quarantine.cmake` fails CI when an entry is older than 14 days (MNT-02). Never add retries instead.
+- `.github/dependabot.yml`: weekly PRs moving the vcpkg baseline and GitHub Actions. Review the port changes in the PR; hold a port back with a vcpkg `overrides` entry and a reason.
 - Naming (enforced by clang-tidy): `CamelCase` types, `snake_case` functions and variables, `trailing_` private members, `kCamelCase` constants. Errors use dotted codes like `ingest.port_in_use`.
 
 ## Ownership and approvals
