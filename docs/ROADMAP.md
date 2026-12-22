@@ -15,14 +15,14 @@ M0 ─2w─▶ M1 ─4w─▶ M2 ─3w─▶ M3 ─3w─▶ M4 ─4w─▶ M5 �
 
 ## M0 · Foundations (~2 weeks)
 
-- [ ] 0.1 CMake presets (debug / asan / tsan / release), vcpkg manifest with a pinned baseline, C++23 — S
-- [ ] 0.2 Empty targets: `ms_base`, `ms_net`, `ms_proto`, `ms_platform`, `ms_media`, `ms_chat`, `ms_core`, `ms_api`, `msd`, tests — S
-- [ ] 0.3 clang-format, clang-tidy rules (invariants from CLAUDE.md), GoogleTest, spdlog — S
-- [ ] 0.4 `ms_base`: `Error`/`expected`, `Clock` (real + fake), JSON-line logging — M
+- [x] 0.1 CMake presets (debug / asan / tsan / release), vcpkg manifest with a pinned baseline, C++23 — S
+- [x] 0.2 Empty targets: `ms_base`, `ms_net`, `ms_proto`, `ms_platform`, `ms_media`, `ms_chat`, `ms_core`, `ms_api`, `msd`, tests — S
+- [x] 0.3 clang-format, clang-tidy rules (invariants from CLAUDE.md), GoogleTest, spdlog — S
+- [x] 0.4 `ms_base`: `Error`/`expected`, `Clock` (real + fake), JSON-line logging — M
 - [ ] 0.5 `ms_net`: Beast `HttpClient` / `WsClient` interfaces + TLS implementation + fakes — L
-- [ ] 0.6 GitHub Actions: macOS, Windows, Linux; ASan, TSan; a server build with no Qt — M
+- [x] 0.6 GitHub Actions: macOS, Windows, Linux; ASan, TSan; a server build with no Qt — M
 - [ ] 0.7 Test rig: nginx-rtmp in Docker (fake platform) + `ffmpeg` script (fake OBS) — S
-- [ ] 0.8 ADR template, PR template, issue templates — S
+- [x] 0.8 ADR template, PR template, issue templates — S
 - [x] 0.9 **Owner:** Twitch app, Google Cloud project, Kick dev account, test channels (2026-12-10) — S
 - [ ] 0.10 **Owner:** submit Google OAuth verification + YouTube quota request; email Kick about verification — S
 - [ ] 0.11 Renovate + dependency advisory scan; flaky-test quarantine policy in CI (SEC-05, MNT-02) — S

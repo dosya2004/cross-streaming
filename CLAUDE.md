@@ -8,7 +8,7 @@ One OBS ingest is relayed without re-encoding to Twitch, YouTube and Kick, and t
 
 ## Status
 
-M0 in progress: build system, CI, `ms_base` (errors, clock, version) and `msd --version`. The other libraries are placeholders that already enforce their dependency edges. See [docs/ROADMAP.md](docs/ROADMAP.md).
+M0 in progress: build system, CI, `ms_base` (errors, clock, version, JSON-line logging with redaction) and `msd --version`. The other libraries are placeholders that already enforce their dependency edges. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Build and test
 
@@ -28,8 +28,8 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, f
 
 - `libs/<name>/` → target `ms_<name>` (alias `ms::<name>`): `include/ms/<name>/` public headers, `src/`, `tests/`. Created with `ms_add_library()` in [cmake/MsTargets.cmake](cmake/MsTargets.cmake), which **rejects dependencies the architecture doesn't allow** and any Qt dependency.
 - `msd/`: the headless core executable.
-- `tools/check_invariants.cmake`: text checks for invariants 1, 2, 6 and doc references. A line can opt out with `// invariant-ok: <reason>`.
-- Naming (enforced by clang-tidy): `CamelCase` types, `snake_case` functions and variables, `trailing_` private members, `kCamelCase` constants. Errors use dotted codes like `ingest.port_in_use`.
+- `tools/check_invariants.cmake`: text checks for invariants 1, 2, 6, 11 and doc references. A line can opt out with `// invariant-ok: <reason>`.
+- Naming (enforced by clang-tidy): `CamelCase` types, `snake_case` functions and variables, `trailing_` private members, `kCamelCase` constants. Errors and log events use dotted codes like `ingest.port_in_use`.
 
 ## Ownership and approvals
 
@@ -49,7 +49,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, f
 8. Every bug fix comes with a regression test.
 9. Every alert has a runbook in `docs/runbooks/`.
 10. Chat text is never rendered as HTML (overlay: `textContent` only).
-11. Never send OAuth tokens, stream keys, chat content or usernames to logs at default level or to telemetry.
+11. Log only through `ms::log` (it redacts; see `libs/base/include/ms/base/log.hpp`). Pass tokens and stream keys as `log::Secret`, chat text and usernames as `log::Personal`, and register loaded keys with the `Redactor`. None of them may reach logs, at any level, or telemetry.
 12. No platform limit, cost, codec rule or endpoint hardcoded in logic: read it from remote config, whose defaults come from `docs/PLATFORMS.md` (ADR-0005).
 13. Every scenario in `docs/SCENARIOS.md` has a test, or an open issue saying it doesn't.
 14. Chat, UI, backend and telemetry failures must never interrupt the outgoing video.
