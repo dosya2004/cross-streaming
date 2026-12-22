@@ -86,11 +86,15 @@ TEST(AsyncSink, RotatesBySize) {
 }
 
 TEST(AsyncSink, RejectsBadOptions) {
-    auto none = ms::log::make_async_sink({.to_stderr = false});
+    AsyncSinkOptions no_destination;
+    no_destination.to_stderr = false;
+    auto none = ms::log::make_async_sink(no_destination);
     ASSERT_FALSE(none.has_value());
     EXPECT_EQ(none.error().code, "log.bad_options");
 
-    auto zero = ms::log::make_async_sink({.queue_lines = 0});
+    AsyncSinkOptions no_queue;
+    no_queue.queue_lines = 0;
+    auto zero = ms::log::make_async_sink(no_queue);
     ASSERT_FALSE(zero.has_value());
     EXPECT_EQ(zero.error().code, "log.bad_options");
 }
