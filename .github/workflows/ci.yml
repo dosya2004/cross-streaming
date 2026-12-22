@@ -40,8 +40,8 @@ jobs:
           - { name: linux-gcc-release, os: ubuntu-24.04,   preset: ci-release, cc: gcc-14,   cxx: g++-14 }
           - { name: linux-asan-ubsan,  os: ubuntu-24.04,   preset: ci-asan,    cc: gcc-14,   cxx: g++-14 }
           - { name: linux-clang-tsan,  os: ubuntu-24.04,   preset: ci-tsan,    cc: clang-20, cxx: clang++-20, llvm: 20 }
-          - { name: macos-debug,       os: macos-latest,   preset: ci-debug }
-          - { name: windows-msvc,      os: windows-latest, preset: ci-debug }
+          - { name: macos-debug,       os: macos-26,       preset: ci-debug }
+          - { name: windows-msvc,      os: windows-2025,   preset: ci-debug }
     steps:
       - uses: actions/checkout@v4
 

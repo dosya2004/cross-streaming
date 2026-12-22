@@ -12,7 +12,7 @@ M0 in progress: build system, CI, `ms_base` (errors, clock, version) and `msd --
 
 ## Build and test
 
-Needs CMake ≥ 3.28, Ninja, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 2022) and vcpkg with `VCPKG_ROOT` set.
+Needs CMake ≥ 3.28, Ninja, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 19.5x / VS 2026, as in CI) and vcpkg with `VCPKG_ROOT` set.
 
 ```
 cmake --preset debug          # also: release, asan, tsan
@@ -23,6 +23,8 @@ clang-format -i $(git ls-files '*.cpp' '*.hpp')   # clang-format 23, as in CI
 ```
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, formatting, builds on Linux (GCC debug and release, ASan+UBSan, Clang TSan), macOS and Windows, and clang-tidy. The `ci-*` presets add warnings-as-errors.
+
+CI runner images are pinned (`ubuntu-24.04`, `macos-26`, `windows-2025`), never `-latest`: a label migration silently changes the compiler. Moving to a new image is a PR of its own. GitHub's macOS arm64 runners sometimes can't be acquired; [retry-unstarted.yml](.github/workflows/retry-unstarted.yml) re-runs a run once when its only failures are jobs that never started. A job that ran and failed is never retried (MNT-02). To tell the two apart by hand, a job that never started has no steps, and its annotation says "The job was not acquired by Runner".
 
 ## Code layout
 
