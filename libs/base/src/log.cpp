@@ -80,11 +80,13 @@ void append_field(std::string& out, const Field& field, const Redactor& redactor
             using T = std::decay_t<decltype(value)>;
             if constexpr (std::is_same_v<T, Personal>) {
                 append_quoted(out, kPersonalMarker);
-            } else if constexpr (std::is_same_v<T, Secret>) {
+                return;
+            }
+            if (std::is_same_v<T, Secret> || sensitive_key) {
                 append_quoted(out, Redactor::kSecretMarker);
-            } else if (sensitive_key) {
-                append_quoted(out, Redactor::kSecretMarker);
-            } else if constexpr (std::is_same_v<T, std::string_view>) {
+                return;
+            }
+            if constexpr (std::is_same_v<T, std::string_view>) {
                 auto clean = redactor.scrub(value);
                 truncate(clean);
                 append_quoted(out, clean);
@@ -96,7 +98,7 @@ void append_field(std::string& out, const Field& field, const Redactor& redactor
                 } else {
                     out += "null";  // JSON has no NaN or infinity
                 }
-            } else {
+            } else if constexpr (std::is_integral_v<T>) {
                 std::format_to(std::back_inserter(out), "{}", value);
             }
         },
