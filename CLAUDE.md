@@ -12,7 +12,14 @@ M0 in progress: build system, CI, `ms_base` (errors, clock, version) and `msd --
 
 ## Build and test
 
-Needs CMake ≥ 3.28, Ninja, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 19.5x / VS 2026, as in CI) and vcpkg with `VCPKG_ROOT` set.
+Needs CMake ≥ 3.28, Ninja, pkg-config, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 19.5x / VS 2026, as in CI) and vcpkg checked out at the `builtin-baseline` in `vcpkg.json`, with `VCPKG_ROOT` set. pkg-config is easy to miss: CI images have it, a fresh Mac doesn't, and vcpkg's gtest port fails without it (macOS: `brew install ninja pkgconf`).
+
+```
+git clone https://github.com/microsoft/vcpkg ~/vcpkg
+git -C ~/vcpkg checkout <builtin-baseline from vcpkg.json>
+~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+export VCPKG_ROOT=~/vcpkg
+```
 
 ```
 cmake --preset debug          # also: release, asan, tsan
