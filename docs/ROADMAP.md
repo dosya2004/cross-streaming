@@ -25,7 +25,7 @@ M0 ─2w─▶ M1 ─4w─▶ M2 ─3w─▶ M3 ─3w─▶ M4 ─4w─▶ M5 �
 - [x] 0.8 ADR template, PR template, issue templates — S
 - [x] 0.9 **Owner:** Twitch app, Google Cloud project, Kick dev account, test channels (2026-12-10) — S
 - [ ] 0.10 **Owner:** submit Google OAuth verification + YouTube quota request; email Kick about verification — S
-- [ ] 0.11 Renovate + dependency advisory scan; flaky-test quarantine policy in CI (SEC-05, MNT-02) — S
+- [ ] 0.11 Dependabot + dependency advisory scan; flaky-test quarantine policy in CI (SEC-05, MNT-02) — S
 
 **C0**
 - [ ] A fresh clone builds and passes tests with one command, on all 3 OSes in CI

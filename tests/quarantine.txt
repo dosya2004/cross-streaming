@@ -1,0 +1,12 @@
+# Quarantined flaky tests (docs/SCENARIOS.md MNT-02).
+#
+# CI leaves these out of the blocking test run and runs them in a separate step that
+# can't fail the build, so we keep seeing whether they pass.
+#
+# Policy:
+# - A flaky test is quarantined within 24 hours, with an open issue for the fix.
+# - Never "retry until green": a retry hides real races.
+# - An entry older than 14 days fails CI. Fix the test, or delete it with a reason.
+#
+# One entry per line: <exact CTest test name> #<issue> <date added, YYYY-MM-DD>
+#   LogTest.SomethingTimingDependent #123 2026-12-22

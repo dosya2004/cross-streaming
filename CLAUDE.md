@@ -12,7 +12,14 @@ M0 in progress: build system, CI, `ms_base` (errors, clock, version, JSON-line l
 
 ## Build and test
 
-Needs CMake ≥ 3.28, Ninja, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 2022) and vcpkg with `VCPKG_ROOT` set.
+Needs CMake ≥ 3.28, Ninja, pkg-config, a C++23 compiler (GCC 14, Clang 19+, Apple Clang 17+, MSVC 19.5x / VS 2026, as in CI) and vcpkg checked out at the `builtin-baseline` in `vcpkg.json`, with `VCPKG_ROOT` set. pkg-config is easy to miss: CI images have it, a fresh Mac doesn't, and vcpkg's gtest port fails without it (macOS: `brew install ninja pkgconf`).
+
+```
+git clone https://github.com/microsoft/vcpkg ~/vcpkg
+git -C ~/vcpkg checkout <builtin-baseline from vcpkg.json>
+~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+export VCPKG_ROOT=~/vcpkg
+```
 
 ```
 cmake --preset debug          # also: release, asan, tsan
@@ -24,11 +31,15 @@ clang-format -i $(git ls-files '*.cpp' '*.hpp')   # clang-format 23, as in CI
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, formatting, builds on Linux (GCC debug and release, ASan+UBSan, Clang TSan), macOS and Windows, and clang-tidy. The `ci-*` presets add warnings-as-errors.
 
+CI runner images are pinned (`ubuntu-24.04`, `macos-26`, `windows-2025`), never `-latest`: a label migration silently changes the compiler. Moving to a new image is a PR of its own. GitHub's macOS arm64 runners sometimes can't be acquired; [retry-unstarted.yml](.github/workflows/retry-unstarted.yml) re-runs a run once when its only failures are jobs that never started. A job that ran and failed is never retried (MNT-02). To tell the two apart by hand, a job that never started has no steps, and its annotation says "The job was not acquired by Runner".
+
 ## Code layout
 
 - `libs/<name>/` → target `ms_<name>` (alias `ms::<name>`): `include/ms/<name>/` public headers, `src/`, `tests/`. Created with `ms_add_library()` in [cmake/MsTargets.cmake](cmake/MsTargets.cmake), which **rejects dependencies the architecture doesn't allow** and any Qt dependency.
 - `msd/`: the headless core executable.
 - `tools/check_invariants.cmake`: text checks for invariants 1, 2, 6, 11 and doc references. A line can opt out with `// invariant-ok: <reason>`.
+- `tests/quarantine.txt`: flaky tests taken out of the blocking CI run, each with an issue; `tools/quarantine.cmake` fails CI when an entry is older than 14 days (MNT-02). Never add retries instead.
+- `.github/dependabot.yml`: weekly PRs moving the vcpkg baseline and GitHub Actions. Review the port changes in the PR; hold a port back with a vcpkg `overrides` entry and a reason.
 - Naming (enforced by clang-tidy): `CamelCase` types, `snake_case` functions and variables, `trailing_` private members, `kCamelCase` constants. Errors and log events use dotted codes like `ingest.port_in_use`.
 
 ## Ownership and approvals

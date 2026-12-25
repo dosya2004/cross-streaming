@@ -1,0 +1,45 @@
+# Re-runs a CI run once when its only failures are jobs that never started: GitHub-hosted
+# runners (macOS arm64 especially) sometimes can't be acquired, and the job is cancelled
+# with no runner and no steps. That says nothing about our code.
+#
+# This is not a test retry (docs/SCENARIOS.md MNT-02): if any job ran and failed, nothing
+# is re-run; a fix and a push re-run everything anyway.
+#
+# workflow_run only fires for workflow files on the default branch.
+name: Retry jobs that never got a runner
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Re-run if every failed job never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100")
+          unstarted=$(jq '[.jobs[] | select((.conclusion == "failure" or .conclusion == "cancelled")
+                                            and (.steps | length) == 0
+                                            and ((.runner_name // "") == ""))] | length' <<<"$jobs")
+          failed=$(jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled")] | length' <<<"$jobs")
+          echo "failed or cancelled jobs: $failed, of which never started: $unstarted"
+          if [ "$unstarted" -gt 0 ] && [ "$unstarted" -eq "$failed" ]; then
+            jq -r '.jobs[] | select((.steps | length) == 0 and ((.runner_name // "") == "")) | "  re-running: \(.name)"' <<<"$jobs"
+            gh run rerun "$RUN_ID" --failed --repo "$REPO"
+            echo "Re-ran run $RUN_ID: its failed jobs never got a runner." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Nothing to do: no job failed for lack of a runner, or some job really failed."
+          fi
