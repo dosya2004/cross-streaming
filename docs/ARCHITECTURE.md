@@ -101,7 +101,7 @@ Binds to 127.0.0.1 only, with a random per-install token, `Origin`/`Host` checks
 
 ## Observability
 
-JSON-line logs with correlation IDs, redacted. An "Export diagnostics" bundle. A session recorder feeding `ms-replay`. Sentry crash reports, with symbols uploaded by CI. Opt-in aggregate telemetry: never chat content or usernames.
+JSON-line logs (`ms::log`): stable dotted event names, correlation fields bound with `Logger::with()`, timestamps from the injected `Clock`, an async writer that drops the oldest line rather than block. Redaction in three layers: `Secret`/`Personal` types, registered secret values, and URL/parameter/JSON/bearer patterns for text we don't control. An "Export diagnostics" bundle. A session recorder feeding `ms-replay`. Sentry crash reports, with symbols uploaded by CI. Opt-in aggregate telemetry: never chat content or usernames.
 
 ## Backend (msb)
 

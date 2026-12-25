@@ -30,6 +30,7 @@ file(GLOB_RECURSE sources
     "${REPO_ROOT}/tools/*.cpp" "${REPO_ROOT}/tools/*.hpp")
 
 set(clock_impl "${REPO_ROOT}/libs/base/src/clock.cpp")
+set(log_backend "${REPO_ROOT}/libs/base/src/log_sinks.cpp")
 
 foreach(file IN LISTS sources)
     # Split into lines ourselves, keeping empty lines so line numbers stay right.
@@ -83,6 +84,17 @@ foreach(file IN LISTS sources)
         endif()
         if(code MATCHES "(^|[^A-Za-z0-9_:.])(strcpy|strcat|sprintf|vsprintf|gets|strtok|strncpy|strncat)[ \t]*\\(")
             report("${file}" ${line_no} "6 no C string functions" "${line}")
+        endif()
+
+        # Invariant 11: everything logged goes through ms::log, which redacts. Only the
+        # sink implementation sees spdlog; libraries never print directly. (Programs such
+        # as msd may print their CLI output.)
+        if(NOT file STREQUAL log_backend AND code MATCHES "#[ \t]*include[ \t]*[<\"]spdlog/")
+            report("${file}" ${line_no} "11 log through ms::log" "${line}")
+        endif()
+        if(rel MATCHES "^(libs|backend)/" AND
+           code MATCHES "(std::(cout|cerr|clog)|(^|[^A-Za-z0-9_:.])(printf|fprintf|puts|fputs|perror)[ \t]*\\()")
+            report("${file}" ${line_no} "11 log through ms::log" "${line}")
         endif()
     endforeach()
 endforeach()
