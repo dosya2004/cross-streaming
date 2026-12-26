@@ -100,7 +100,7 @@ Test types: **U** unit test (fakes + fake clock) · **I** integration test (loca
 | SEC-02 | Overlay URL leaked (shown on stream by accident) | Read-only token; can be regenerated in one click | U | M4 |
 | SEC-03 | Stream key or token appears in logs | Redaction layer in the logger; a test greps logs for known secrets | U | M1 |
 | SEC-04 | Tampered update | Updates are signed; the updater verifies before installing | I | M6 |
-| SEC-05 | Vulnerable dependency (CVE) | Renovate + advisory scan in CI; a patch release within the SLA | C | M0 |
+| SEC-05 | Vulnerable dependency (CVE) | Dependabot update PRs (vcpkg baseline, GitHub Actions) + advisory scan (gap: #4); a patch release within the SLA | C | M0 |
 
 ## Maintenance (the maintainer is an agent with no memory between sessions)
 

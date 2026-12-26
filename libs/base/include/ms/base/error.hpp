@@ -25,7 +25,7 @@ using Result = std::expected<T, Error>;
 
 // Shorthand for returning an error: `return ms::fail("ingest.port_in_use", "...");`
 [[nodiscard]] inline std::unexpected<Error> fail(std::string code, std::string message = {}) {
-    return std::unexpected<Error>(Error{std::move(code), std::move(message)});
+    return std::unexpected<Error>(Error{.code = std::move(code), .message = std::move(message)});
 }
 
 }  // namespace ms

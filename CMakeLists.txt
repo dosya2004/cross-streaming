@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.28)
 
-# Static libraries with the dynamic CRT on Windows, so tests need no DLLs next to them.
+# Our own vcpkg triplets (cmake/triplets). On Windows: static libraries, dynamic CRT,
+# wide file names for spdlog.
+set(VCPKG_OVERLAY_TRIPLETS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/triplets" CACHE STRING "")
 if(CMAKE_HOST_WIN32 AND NOT DEFINED VCPKG_TARGET_TRIPLET)
-    set(VCPKG_TARGET_TRIPLET "x64-windows-static-md" CACHE STRING "")
+    set(VCPKG_TARGET_TRIPLET "x64-windows-ms" CACHE STRING "")
 endif()
 
 project(cross_streaming
@@ -48,4 +50,8 @@ if(MS_BUILD_TESTS)
     add_test(NAME invariants
         COMMAND ${CMAKE_COMMAND} -DREPO_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_invariants.cmake)
+    # Flaky-test quarantine policy (tests/quarantine.txt, SCENARIOS MNT-02).
+    add_test(NAME quarantine
+        COMMAND ${CMAKE_COMMAND} -DREPO_ROOT=${CMAKE_CURRENT_SOURCE_DIR}
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/quarantine.cmake)
 endif()

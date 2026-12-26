@@ -4,6 +4,7 @@
   "version-semver": "0.1.0",
   "builtin-baseline": "99a9f0731d56f898ada0e2f0eb5b3197b26b1e97",
   "dependencies": [
-    "gtest"
+    "gtest",
+    "spdlog"
   ]
 }
