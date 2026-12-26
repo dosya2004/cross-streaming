@@ -31,7 +31,7 @@ clang-format -i $(git ls-files '*.cpp' '*.hpp')   # clang-format 23, as in CI
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the invariants, formatting, builds on Linux (GCC debug and release, ASan+UBSan, Clang TSan), macOS and Windows, and clang-tidy. The `ci-*` presets add warnings-as-errors.
 
-CI runner images are pinned (`ubuntu-24.04`, `macos-26`, `windows-2025`), never `-latest`: a label migration silently changes the compiler. Moving to a new image is a PR of its own. GitHub's macOS arm64 runners sometimes can't be acquired; [retry-unstarted.yml](.github/workflows/retry-unstarted.yml) re-runs a run once when its only failures are jobs that never started. A job that ran and failed is never retried (MNT-02). To tell the two apart by hand, a job that never started has no steps, and its annotation says "The job was not acquired by Runner".
+CI runner images are pinned (`ubuntu-24.04`, `macos-26`, `windows-2025`), never `-latest`: a label migration silently changes the compiler. Moving to a new image is a PR of its own. GitHub's macOS arm64 runners sometimes can't be acquired; [retry-unstarted.yml](.github/workflows/retry-unstarted.yml) re-runs a run (up to 3 attempts in all) when its only failures are jobs that never started. A job that ran and failed is never retried (MNT-02). To tell the two apart by hand, a job that never started has no steps, and its annotation says "The job was not acquired by Runner".
 
 ## Code layout
 
